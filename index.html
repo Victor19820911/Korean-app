@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>韓語樂園 | 從零到 TOPIK 6 級</title>
+<meta name="claude:search" content="韓語學習網頁應用，從 한글 字母到 TOPIK 6 級。可翻卡背單字、學文法、做選擇題測驗，並用經驗值與連續天數累積進度。介面為繁體中文，色彩活潑，類似 Duolingo 風格。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8ee;--card:#fff;--tx:#2b2b3a;--mu:#7a7a8c;--pr:#ff6b6b;--ac:#4ecdc4;--yl:#ffd93d;--bd:#f0e3cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1b2a;--card:#2a2740;--tx:#f4f1ff;--mu:#a9a5c4;--bd:#3d3960}}
+*{box-sizing:border-box}html{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Noto Sans TC","PingFang TC",sans-serif;max-width:520px;margin:auto;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+h1{font-size:20px;margin:0}.st{display:flex;gap:8px;font-weight:700;font-size:14px}
+.st span{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:4px 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.tabs button{flex:none;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:16px;padding:8px 14px;font-weight:700;font-size:14px}
+.tabs button.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:22px;padding:16px;margin-bottom:12px}
+.lbl{color:var(--mu);font-size:13px;margin-bottom:6px}
+.fc{text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.ko{font-size:44px;font-weight:800}.zh{font-size:28px;font-weight:700;color:var(--ac)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{border:0;border-radius:16px;padding:12px;font-size:16px;font-weight:700;color:#fff;background:var(--ac);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn.p{background:var(--pr)}.btn.y{background:var(--yl);color:#333}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ch{background:var(--bg);border:2px solid var(--bd);border-radius:14px;padding:8px 2px;text-align:center;color:var(--tx)}
+.ch b{font-size:26px;display:block}.ch small{color:var(--mu);font-size:11px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:12px;font-size:16px}
+.opt.ok{background:#b8f0c8;border-color:#3ac569;color:#124}.opt.no{background:#ffc9c9;border-color:#ff6b6b;color:#411}
+.g{border-left:6px solid var(--yl);padding-left:10px;margin:8px 0}.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+</style></head><body>
+<div class="top"><h1>🇰🇷 韓語樂園</h1><div class="st"><span id="s1">🔥0</span><span id="s2">⭐0</span></div></div>
+<div class="tabs" id="tabs"></div><div id="v"></div>
+<script>
+const AL=[["ㄱ","g/k","가"],["ㄴ","n","나"],["ㄷ","d/t","다"],["ㄹ","r/l","라"],["ㅁ","m","마"],["ㅂ","b/p","바"],["ㅅ","s","사"],["ㅇ","無聲/ng","아"],["ㅈ","j","자"],["ㅊ","ch","차"],["ㅋ","k","카"],["ㅌ","t","타"],["ㅍ","p","파"],["ㅎ","h","하"],["ㅏ","a","아"],["ㅑ","ya","야"],["ㅓ","eo","어"],["ㅕ","yeo","여"],["ㅗ","o","오"],["ㅛ","yo","요"],["ㅜ","u","우"],["ㅠ","yu","유"],["ㅡ","eu","으"],["ㅣ","i","이"]];
+const LV=[
+{n:"1級",t:"TOPIK I・入門",w:[["안녕하세요","你好"],["감사합니다","謝謝"],["네","是"],["아니요","不是"],["물","水"],["밥","飯"],["학교","學校"],["친구","朋友"],["사랑","愛"],["가족","家人"],["오늘","今天"],["이름","名字"]],g:[["-은/는","主題助詞。저는 학생입니다. 我是學生。"],["-입니다","「是」的敬語。"]]},
+{n:"2級",t:"TOPIK I・初級",w:[["시장","市場"],["어제","昨天"],["내일","明天"],["비싸다","貴"],["맛있다","好吃"],["주말","週末"],["여행","旅行"],["쇼핑","購物"]],g:[["-아/어요","非格式體敬語。먹어요 吃。"],["-았/었-","過去式。갔어요 去了。"]]},
+{n:"3級",t:"TOPIK II・中級",w:[["약속","約定"],["경험","經驗"],["준비","準備"],["계획","計畫"],["생각","想法"],["건강","健康"],["취미","興趣"],["이유","理由"]],g:[["-(으)ㄹ 거예요","未來或推測。갈 거예요 會去。"],["-고 싶다","想要。먹고 싶어요 想吃。"]]},
+{n:"4級",t:"TOPIK II・中高級",w:[["환경","環境"],["문화","文化"],["관계","關係"],["경제","經濟"],["사회","社會"],["영향","影響"],["정보","資訊"],["기회","機會"]],g:[["-(으)면서","一邊…一邊…"],["-기 때문에","因為…"]]},
+{n:"5級",t:"TOPIK II・高級",w:[["갈등","矛盾衝突"],["극복","克服"],["세대","世代"],["현상","現象"],["추세","趨勢"],["책임","責任"],["보편적","普遍的"],["지속","持續"]],g:[["-는 바람에","因為（負面結果）"],["-(으)ㄴ/는 반면","另一方面…"]]},
+{n:"6級",t:"TOPIK II・最高級",w:[["심오하다","深奧"],["불가피하다","無可避免"],["초래하다","招致"],["우려","憂慮"],["취약","脆弱"],["간과하다","忽視"],["모순","矛盾"],["포용","包容"]],g:[["-(으)ㄹ지언정","寧可…也不…"],["-건대","據…所見（文書體）"]]}];
+const X=["엄마:媽媽,아빠:爸爸,형:哥哥,누나:姊姊,동생:弟妹,선생님:老師,학생:學生,사람:人,나라:國家,한국:韓國,대만:台灣,집:家,방:房間,문:門,책:書,연필:鉛筆,가방:包包,커피:咖啡,우유:牛奶,빵:麵包,사과:蘋果,고기:肉,김치:泡菜,하나:一,둘:二,셋:三,좋아요:好,미안합니다:對不起,안녕히 계세요:再見","아침:早上,점심:中午,저녁:晚上,시간:時間,오전:上午,오후:下午,날씨:天氣,비:雨,눈:雪,바람:風,여름:夏天,겨울:冬天,봄:春天,가을:秋天,옷:衣服,신발:鞋子,모자:帽子,돈:錢,가게:商店,식당:餐廳,병원:醫院,은행:銀行,공항:機場,버스:公車,지하철:地鐵,택시:計程車,기차:火車,길:路,싸다:便宜,크다:大,작다:小,많다:多,적다:少,예쁘다:漂亮,바쁘다:忙","직업:職業,회사:公司,일:工作,월급:薪水,휴가:休假,출장:出差,회의:會議,면접:面試,운동:運動,습관:習慣,기분:心情,성격:個性,마음:心,꿈:夢想,목표:目標,노력:努力,성공:成功,실패:失敗,선택:選擇,결정:決定,변화:變化,방법:方法,문제:問題,대답:回答,질문:提問,설명:說明,연락:聯絡,소개:介紹,초대:邀請,이사:搬家,걱정:擔心,기대:期待","정치:政治,법:法律,교육:教育,과학:科學,기술:技術,산업:產業,인구:人口,도시:都市,농촌:農村,교통:交通,사고:事故,범죄:犯罪,예술:藝術,역사:歷史,전통:傳統,언어:語言,의견:意見,주장:主張,비교:比較,차이:差異,원인:原因,결과:結果,목적:目的,과정:過程,분야:領域,수준:水準,조건:條件,상황:狀況,적응:適應,발전:發展,증가:增加,감소:減少","가치관:價值觀,고령화:高齡化,저출산:少子化,양극화:兩極化,불평등:不平等,복지:福利,제도:制度,정책:政策,규제:管制,개선:改善,도입:引進,확대:擴大,축소:縮小,유지:維持,의존:依賴,의무:義務,권리:權利,주체:主體,대상:對象,측면:層面,관점:觀點,근거:根據,논란:爭議,비판:批判,공감:共鳴,소통:溝通,협력:合作,경쟁:競爭,혁신:創新,고려하다:考慮,도모하다:謀求","면밀하다:縝密,방대하다:龐大,혼란:混亂,편견:偏見,통념:通念,함축:蘊含,시사하다:暗示,내포하다:包含,도출하다:導出,규명하다:查明,부각되다:凸顯,초월하다:超越,반영하다:反映,저하되다:下降,난관:難關,과제:課題,역설:矛盾說法,본질:本質,실상:實情,일환:一環,파장:波及,위상:地位,양상:樣貌,첨예하다:尖銳,유발하다:引發,상충하다:相衝突,망라하다:網羅,수반하다:伴隨"];
+X.forEach((s,k)=>s.split(",").forEach(p=>{const[a,b]=p.split(":");LV[k].w.push([a,b])}));
+const BT=[["ㄱ","[k]","ㄱ ㅋ ㄲ","책 書|부엌 廚房"],["ㄴ","[n]","ㄴ","산 山|문 門"],["ㄷ","[t]","ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ","낮 白天|옷 衣服|꽃 花"],["ㄹ","[l]","ㄹ","물 水|말 話"],["ㅁ","[m]","ㅁ","밤 夜|봄 春天"],["ㅂ","[p]","ㅂ ㅍ","밥 飯|앞 前面"],["ㅇ","[ng]","ㅇ","강 江|방 房間"]];
+const DB=[["ㄲ","kk","꿈 夢"],["ㄸ","tt","딸 女兒"],["ㅃ","pp","빵 麵包"],["ㅆ","ss","쌀 米"],["ㅉ","jj","짜다 鹹"]];
+const wb=t=>t.split("|").map(x=>{const[k,z]=x.split(" ");return `<button class="ch" style="display:inline-block;width:auto;padding:8px 12px;margin:3px" onclick="say('${k}');xp(1)"><b style="font-size:22px">${k}</b><small>${z}</small></button>`}).join("");
+function ext(c){if(c==="b")return `<div class="card"><b>收音（받침）</b>：字尾的子音。雖然有很多種寫法，只會發 7 種音。</div>`+BT.map(r=>`<div class="card"><b style="font-size:26px">${r[0]}</b> 發音 ${r[1]}<div class="lbl">這些字尾都唸成這個音：${r[2]}</div>${wb(r[3])}</div>`).join("");return `<div class="card"><b>雙子音（쌍자음）</b>：把子音唸得更緊、更用力，不送氣。</div>`+DB.map(r=>`<div class="card"><b style="font-size:26px">${r[0]}</b> 發音 ${r[1]}<div>${wb(r[2])}</div></div>`).join("")}
+let S={xp:0,d:0,last:"",done:{}},cur="a",i=0,flip=0;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("kr")||"{}"))}catch(e){}
+const sv=()=>{try{localStorage.setItem("kr",JSON.stringify(S))}catch(e){}};
+const td=new Date().toDateString();
+if(S.last!==td){const y=new Date(Date.now()-864e5).toDateString();S.d=S.last===y?S.d+1:1;S.last=td;sv()}
+let VO=[];function lv(){try{VO=speechSynthesis.getVoices()}catch(e){}}lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
+function toast(m){let t=document.getElementById("tt");if(!t){t=document.createElement("div");t.id="tt";t.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#333;color:#fff;padding:12px;border-radius:14px;font-size:14px;z-index:9";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",5000)}
+function say(t){if(!("speechSynthesis" in window)){toast("此瀏覽器不支援語音播放");return}try{lv();const v=VO.find(x=>/^ko/i.test(x.lang));if(VO.length&&!v){toast("手機沒有韓語語音。請到系統設定的文字轉語音，安裝韓文語音後再試");return}const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";if(v)u.voice=v;u.rate=.8;speechSynthesis.cancel();speechSynthesis.resume();setTimeout(()=>speechSynthesis.speak(u),60)}catch(e){toast("語音播放失敗")}}
+function hud(){s1.textContent="🔥"+S.d+" 天";s2.textContent="⭐"+S.xp}
+function tabs(){tabsEl.innerHTML=[["a","한글"],["b","收音"],["c","雙子音"],["w","✍️書寫"],["p","📊進度"],["t","💬會話"],...LV.map((l,k)=>[k,l.n])].map(([k,n])=>`<button class="${cur===k?"on":""}" onclick="go('${k}')">${n}</button>`).join("")}
+const tabsEl=document.getElementById("tabs"),V=document.getElementById("v");
+function go(k){cur=isNaN(+k)?k:+k;i=0;flip=0;tabs();draw()}
+function draw(){hud();if(cur==="t"){cvs();return}if(cur==="p"){prog();return}if(cur==="w"){wr();return}if(cur==="b"||cur==="c"){V.innerHTML=ext(cur);return}if(cur==="a"){V.innerHTML=`<div class="card"><div class="lbl">點一下字母，聽發音 🔊</div><div class="grid">${AL.map(a=>`<button class="ch" onclick="say('${a[2]}');xp(1)"><b>${a[0]}</b><small>${a[1]}</small></button>`).join("")}</div></div><div class="card">前 14 個是子音，後 10 個是母音。子音加母音就能拼出字，例如 ㄱ+ㅏ=가。</div>`;return}
+const L=LV[cur],w=L.w[i],p=Math.round((S.done[cur]||0)/L.w.length*100);
+V.innerHTML=`<div class="card"><b>${L.n}</b>　${L.t}<div class="bar" style="margin-top:8px"><i style="width:${Math.min(p,100)}%"></i></div></div>
+<div class="card fc" onclick="flip=!flip;draw();say('${w[0]}')"><div class="lbl">${i+1}/${L.w.length}・點卡片翻面</div>${flip?`<div class="zh">${w[1]}</div>`:`<div class="ko">${w[0]}</div>`}</div>
+<div class="row" style="margin-bottom:12px"><button class="btn y" onclick="nx(-1)">← 上一個</button><button class="btn" onclick="say('${w[0]}')">🔊 發音</button><button class="btn p" onclick="nx(1)">下一個 →</button></div>
+<div class="card"><div class="lbl">📘 本級文法</div>${L.g.map(g=>`<div class="g"><b>${g[0]}</b><br>${g[1]}</div>`).join("")}</div>
+<button class="btn p" style="width:100%" onclick="quiz()">🎯 開始測驗（答對 +10 經驗值）</button>`}
+function xp(n){S.xp+=n;sv();hud()}
+function nx(d){const L=LV[cur];i=(i+d+L.w.length)%L.w.length;flip=0;S.done[cur]=Math.max(S.done[cur]||0,i+1);xp(1);draw()}
+let q=0,sc=0;
+function quiz(){q=0;sc=0;qn()}
+function qn(){const L=LV[cur];if(q>=5){V.innerHTML=`<div class="card" style="text-align:center"><div class="ko">${sc>=4?"🎉":"💪"}</div><h2>${sc}/5 分</h2><p>${sc>=4?"太棒了！":"再複習一下會更好！"}</p><button class="btn p" onclick="draw()">回到學習</button></div>`;return}
+const a=L.w[Math.floor(Math.random()*L.w.length)];let o=[a];while(o.length<Math.min(4,L.w.length)){const b=L.w[Math.floor(Math.random()*L.w.length)];if(!o.includes(b))o.push(b)}
+o.sort(()=>Math.random()-.5);window.A=a;
+V.innerHTML=`<div class="card"><div class="lbl">第 ${q+1}/5 題・這個字是什麼意思？</div><div class="ko" style="text-align:center" onclick="say('${a[0]}')">${a[0]}</div></div>${o.map(x=>`<button class="opt" onclick="ans(this,${x===a})">${x[1]}</button>`).join("")}`;say(a[0])}
+function ans(b,ok){document.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add(ok?"ok":"no");if(ok){sc++;xp(10)}else{[...document.querySelectorAll(".opt")].find(x=>x.textContent===A[1]).classList.add("ok")}setTimeout(()=>{q++;qn()},900)}
+const $=id=>document.getElementById(id);
+function qn(){const L=LV[cur];if(q>=5){S.best=S.best||{};S.best[cur]=Math.max(S.best[cur]||0,sc);sv();V.innerHTML=`<div class="card" style="text-align:center"><div class="ko">${sc>=4?"🎉":"💪"}</div><h2>${sc}/5 分</h2><p>${sc>=4?"太棒了！":"再複習一下會更好！"}</p><div class="row"><button class="btn p" onclick="quiz()">再測一次</button><button class="btn y" onclick="draw()">回到學習</button></div></div>`;return}
+const a=L.w[Math.floor(Math.random()*L.w.length)];let o=[a];while(o.length<4){const b=L.w[Math.floor(Math.random()*L.w.length)];if(!o.includes(b))o.push(b)}
+o.sort(()=>Math.random()-.5);window.A=a;window.M=q%3;
+const t=["這個字是什麼意思？","這個意思的韓語是？","聽發音，選出意思"][M];
+const h=M==1?`<div class="zh" style="text-align:center">${a[1]}</div>`:M==2?`<button class="btn" style="width:100%" onclick="say('${a[0]}')">🔊 再聽一次</button>`:`<div class="ko" style="text-align:center" onclick="say('${a[0]}')">${a[0]}</div>`;
+V.innerHTML=`<div class="card"><div class="lbl">第 ${q+1}/5 題・${t}</div>${h}</div>${o.map(x=>`<button class="opt" onclick="ans(this,${x===a})">${M==1?x[0]:x[1]}</button>`).join("")}`;if(M==2)say(a[0])}
+function ans(b,ok){document.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add(ok?"ok":"no");S.qa=S.qa||{};const r=S.qa[cur]=S.qa[cur]||{o:0,t:0};r.t++;if(ok){r.o++;sc++;xp(10)}else{sv();const e=M==1?A[0]:A[1];[...document.querySelectorAll(".opt")].find(x=>x.textContent===e).classList.add("ok")}setTimeout(()=>{q++;qn()},900)}
+function prog(){let d=0,n=0;LV.forEach((l,k)=>{d+=Math.min(S.done[k]||0,l.w.length);n+=l.w.length});const W=S.wr||{o:0,t:0};
+V.innerHTML=`<div class="card"><b>📊 學習進度</b><div class="lbl">連續 ${S.d} 天・經驗值 ${S.xp}・全部單字 ${d}/${n}</div><div class="bar"><i style="width:${Math.round(d/n*100)}%"></i></div></div>`+LV.map((l,k)=>{const x=Math.min(S.done[k]||0,l.w.length),r=(S.qa||{})[k]||{o:0,t:0};return `<div class="card"><b>${l.n}</b> ${l.t}<div class="bar" style="margin:8px 0"><i style="width:${Math.round(x/l.w.length*100)}%"></i></div><div class="lbl">單字 ${x}/${l.w.length}・測驗正確率 ${r.t?Math.round(r.o/r.t*100)+"%":"尚未測驗"}・最佳 ${S.best&&S.best[k]!=null?S.best[k]+"/5":"-"}</div></div>`}).join("")+`<div class="card"><b>✍️ 拼寫測驗</b><div class="lbl">答對 ${W.o}/${W.t} 題</div></div>`}
+let WM=0,WL=0,TI=0,SW=null;
+function wr(){V.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ${WM?"y":"p"}" onclick="WM=0;wr()">✍️ 描寫字母</button><button class="btn ${WM?"p":"y"}" onclick="WM=1;wr()">⌨️ 拼寫測驗</button></div><div id="wb"></div>`;WM?sp():tr()}
+function cl(){const c=$("cv"),x=c.getContext("2d");x.clearRect(0,0,320,320);x.font="bold 230px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle="rgba(160,160,180,.3)";x.fillText(AL[TI][0],160,170)}
+function tr(){const a=AL[TI];$("wb").innerHTML=`<div class="card" style="text-align:center"><div class="lbl">用手指沿著淺色字母描寫（${TI+1}/${AL.length}）</div><canvas id="cv" width="320" height="320" style="width:100%;max-width:320px;border:2px dashed var(--bd);border-radius:18px;touch-action:none"></canvas><div>${a[0]}　發音 ${a[1]}</div></div><div class="row"><button class="btn y" onclick="cl()">🧽 重寫</button><button class="btn" onclick="say('${a[2]}')">🔊 發音</button><button class="btn p" onclick="TN()">完成 ✓</button></div>`;
+const c=$("cv"),x=c.getContext("2d");cl();let dr=0;const P=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height]};
+c.onpointerdown=e=>{dr=1;c.setPointerCapture(e.pointerId);x.strokeStyle="#ff6b6b";x.lineWidth=12;x.lineCap=x.lineJoin="round";x.beginPath();const[p,q]=P(e);x.moveTo(p,q);x.lineTo(p+.1,q+.1);x.stroke()};
+c.onpointermove=e=>{if(!dr)return;const[p,q]=P(e);x.lineTo(p,q);x.stroke()};c.onpointerup=c.onpointercancel=()=>{dr=0}}
+function TN(){xp(3);TI=(TI+1)%AL.length;wr()}
+function sp(){const L=LV[WL];SW=L.w[Math.floor(Math.random()*L.w.length)];$("wb").innerHTML=`<div class="tabs">${LV.map((l,k)=>`<button class="${k===WL?"on":""}" onclick="WL=${k};sp()">${l.n}</button>`).join("")}</div><div class="card" style="text-align:center"><div class="lbl">用韓文拼出這個字（需開啟手機韓文鍵盤）</div><div class="zh">${SW[1]}</div><input id="wi" autocomplete="off" style="width:100%;font-size:28px;text-align:center;margin-top:12px;padding:10px;border:2px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx)"><div id="rs" style="margin-top:10px;min-height:28px"></div></div><div class="row"><button class="btn y" onclick="$('rs').textContent='💡 第一個字：'+SW[0][0]">💡 提示</button><button class="btn" onclick="say(SW[0])">🔊 聽發音</button><button class="btn p" onclick="ck()">檢查</button></div>`}
+function ck(){const ok=$("wi").value.replace(/\s/g,"")===SW[0].replace(/\s/g,"");S.wr=S.wr||{o:0,t:0};S.wr.t++;if(ok){S.wr.o++;xp(15)}sv();$("rs").innerHTML=(ok?"✅ 正確！":`❌ 正確答案：<b>${SW[0]}</b>`)+` <button class="btn p" style="padding:6px 12px" onclick="sp()">下一題 →</button>`}
+const Y=["처음 빵겠습니다:初次見面,만나서 반갑습니다:很高興認識你,잘 부탁드립니다:請多指教,죄송합니다:抱歉,괜찮아요:沒關係,안녕히 계세요:再見(對留下者),잘 먹겠습니다:我開動了,잘 먹었습니다:吃飽了謝謝,축하합니다:恭喜,어서 오세요:歡迎光臨,저:我(謙稱),나:我(平語),너:你(平語),우리:我們,이것:這個,저것:那個,여기:這裡,거기:那裡,어디:哪裡,누구:誰,무엇:什麼,언제:何時,왜:為什麼,어떻게:怎麼,얼마:多少,있다:有,없다:沒有,이다:是,하다:做,가다:去,오다:來,먹다:吃,마시다:喝,보다:看,자다:睡,사다:買,주다:給,알다:知道,모르다:不知道,좋다:好,나쁘다:壞,아버지:父親,어머니:母親,할머니:奶奶,할아버지:爺爺,남자:男生,여자:女生,아이:小孩,얼굴:臉,머리:頭,입:嘴,귀:耳朵,코:鼻子,팔:手臂,다리:腿,배:肚子,몸:身體,손:手,발:腳,넷:四,다섯:五,여섯:六,일곱:七,여덟:八,아홉:九,열:十,백:百,천:千,만:萬,빨간색:紅色,파란색:藍色,노란색:黃色,검은색:黑色,하얀색:白色","국:湯,라면:泡麵,과일:水果,채소:蔬菜,생선:魚,닭고기:雞肉,돼지고기:豬肉,소고기:牛肉,계란:雞蛋,과자:餅乾,차:茶,술:酒,맥주:啤酒,주스:果汁,아이스크림:冰淇淋,반찬:小菜,숫가락:湯匙,젖가락:筷子,메뉴:菜單,주문하다:點餐,계산하다:結帳,포장하다:打包,배고프다:餓,배부르다:飽,목마르다:口渴,맵다:辣,짜다:鹹,달다:甜,시다:酸,뜨겁다:燙,차갑다:冰涼,얼마예요:多少錢,깎아 주세요:請算便宜一點,영수증:收據,카드:信用卡,현금:現金,할인:折扣,교환:換貨,환불:退款,왼쪽:左邊,오른쪽:右邊,앞:前面,뒤:後面,위:上面,아래:下面,옆:旁邊,근처:附近,멀다:遠,가깝다:近,똑바로:直走,건너다:穿越,출발하다:出發,도착하다:抵達,타다:搭乘,내리다:下車,갈아타다:轉乘,표:票,역:車站,정류장:公車站,월요일:星期一,화요일:星期二,수요일:星期三,목요일:星期四,금요일:星期五,토요일:星期六,일요일:星期日,올해:今年,작년:去年,내년:明年,이번 주:這週,다음 주:下週,매일:每天,지금:現在,나중에:之後,항상:總是,가끔:偶뜣,보통:通常","기쁘다:開心,슬프다:難過,화나다:生氣,무섭다:害怕,피곤하다:疲倦,심심하다:無聊,외롭다:孤單,행복하다:幸福,놀라다:驚訝,부끄럽다:害羞,아프다:痛,감기:感冒,두통:頭痛,약:藥,약국:藥局,의사:醫生,간호사:護士,주사:打針,예약하다:預約,취소하다:取消,늦다:遲到,빨리:快點,천천히:慢慢地,도와주세요:請幫幫我,다시 말해 주세요:請再說一次,천천히 말해 주세요:請說慢一點,이해했어요:我懂了,이해 못 했어요:我聽不懂,영어 할 줄 아세요:你會說英語嗎,화장실:廁所,전화:電話,문자:簡訊,인터넷:網路,핸드폰:手機,충전기:充電器,비밀번호:密碼,주소:地址,숙소:住宿,호텔:飯店,여권:護照,비자:簽證,짐:行李,길을 잃었어요:我迷路了,사진:照片,찍다:拍,빌리다:借,돌려주다:歸還,기다리다:等待,만나다:見面,공부하다:讀書,일하다:工作,쉼다:休息,청소하다:打掃,요리하다:做菜,빨래하다:洗衣,씻다:洗,입다:穿,벗다:脱,앉다:坐,서다:站,걷다:走,뛰다:跑,웃다:笑,울다:哭,말하다:說,듣다:聽,읽다:讀,쓰다:寫,배우다:學,가르치다:教,묵다:問"];
+Y.forEach((s,k)=>s.split(",").forEach(p=>{const[a,b]=p.split(":");LV[k].w.push([a,b])}));
+const C=[["自我介紹","👋",[["A","안녕하세요? 이름이 뭐예요?","你好？你叫什麼名字？"],["我","저는 민수예요. 만나서 반갑습니다.","我是民秀，很高興認識你。"],["A","어느 나라 사람이에요?","你是哪國人？"],["我","대만 사람이에요. 한국어를 공부하고 있어요.","我是台灣人，我在學韓語。"],["A","한국어를 잘하시네요!","你韓語說得真好！"],["我","아니에요. 아직 많이 부족해요.","哪裡，我還差得遠。"]]],
+["餐廳","🍽️",[["A","어서 오세요. 몇 분이세요?","歡迎光臨，幾位？"],["我","두 명이에요. 메뉴판 주세요.","兩位，請給我菜單。"],["A","주문하시겠어요?","要點餐嗎？"],["我","김치찌개 하나 주세요.","請給我一份泡菜鍛。"],["A","더 필요하신 게 있으세요?","還需要什麼嗎？"],["我","물 좀 더 주세요.","請再給我一點水。"]]],
+["購物","🛍️",[["A","어서 오세요. 뭘 찾으세요?","歡迎光臨，您找什麼？"],["我","이 티셉수 다른 색 있어요?","這件 T 恤有別的顏色嗎？"],["A","네, 파란색이랑 검은색이 있어요.","有，有藍色和黑色。"],["我","얼마예요?","多少錢？"],["A","이만 오천 원이에요.","兩萬五千韓元。"],["我","좀 깎아 주세요. 카드로 계산할게요.","請算便宜一點，我用卡結帳。"]]],
+["問路搭車","🚇",[["我","실례합니다. 지하철역이 어디예요?","不好意思，地鐵站在哪裡？"],["A","똑바로 가세요. 그리고 오른쪽으로 가세요.","請直走，然後往右。"],["我","여기에서 멀어요?","離這裡遠嗎？"],["A","아니요, 걸어서 오 분쥐 걸려요.","不遠，走路大約五分鐘。"],["我","명동에 가려면 어디서 갈아타요?","去明洞要在哪裡轉乘？"],["A","시청역에서 이 호선으로 갈아타세요.","請在市廣站轉乘二號線。"]]],
+["機場飯店","✈️",[["A","여권을 보여 주세요.","請出示護照。"],["我","여기 있어요.","給你。"],["A","한국에는 얼마나 계실 거예요?","您會在韓國待多久？"],["我","일주일 있을 거예요.","我會待一週。"],["A","어디에서 묵으세요?","您住在哪裡？"],["我","명동에 있는 호텔에서 묵어요.","我住在明洞的飯店。"]]],
+["看病","🏥",[["A","어디가 아파요?","哪裡不舒服？"],["我","머리가 아프고 열이 나요.","我頭痛而且發燒。"],["A","언제부터 그럈어요?","從什麼時候開始的？"],["我","어제부터요.","從昨天開始。"],["A","약을 드릴게요. 하루에 세 번 드세요.","我開藥給您，一天吃三次。"],["我","감사합니다. 약국은 어디예요?","謝謝。藥局在哪裡？"]]]];
+let CI=-1;
+function cvs(){if(CI<0){V.innerHTML=`<div class="card"><b>💬 情境會話</b><div class="lbl">選一個情境，點句子聽發音並看中文，再做對話測驗</div></div>`+C.map((c,k)=>`<button class="opt" onclick="CI=${k};cvs()">${c[1]} ${c[0]}</button>`).join("");return}
+const c=C[CI];V.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn y" onclick="CI=-1;cvs()">← 返回</button><button class="btn p" onclick="cq()">🎯 對話測驗</button></div><div class="card"><b>${c[1]} ${c[0]}</b></div>`+c[2].map((l,k)=>{const m=l[0]=="我";return `<div class="card" style="margin-left:${m?28:0}px;border-color:${m?"var(--ac)":"var(--bd)"}" onclick="say(C[${CI}][2][${k}][1]);this.querySelector('.zz').style.display='block'"><div class="lbl">${m?"我":"對方"}・🔊</div><div style="font-size:19px;font-weight:700">${l[1]}</div><div class="zz lbl" style="display:none;margin-top:6px">${l[2]}</div></div>`}).join("")}
+function cq(){const c=C[CI],ks=c[2].map((l,k)=>k).filter(k=>k>0&&c[2][k][0]=="我"),k=ks[Math.floor(Math.random()*ks.length)],a=c[2][k],p=c[2][k-1];window.CA=a;const pool=[];C.forEach((s,i)=>{if(i!=CI)s[2].forEach(l=>{if(l[0]=="我")pool.push(l)})});pool.sort(()=>Math.random()-.5);const o=[a,pool[0],pool[1]].sort(()=>Math.random()-.5);
+V.innerHTML=`<div class="card"><div class="lbl">對方說（點一下再聽）</div><div style="font-size:22px;font-weight:700" onclick="say('${p[1]}')">${p[1]}</div><div class="lbl">${p[2]}</div></div><div class="lbl">選出最合適的回答</div>`+o.map(x=>`<button class="opt" onclick="cr(this,${x===a})">${x[1]}</button>`).join("")+`<div id="cz"></div>`;say(p[1])}
+function cr(b,ok){document.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add(ok?"ok":"no");if(ok)xp(10);else[...document.querySelectorAll(".opt")].find(x=>x.textContent===CA[1]).classList.add("ok");$("cz").innerHTML=`<div class="card">${CA[2]}</div><div class="row"><button class="btn p" onclick="cq()">下一題 →</button><button class="btn y" onclick="cvs()">結束</button></div>`}
+tabs();draw();
+</script></body></html>
