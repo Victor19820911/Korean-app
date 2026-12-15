@@ -29,8 +29,10 @@ h1{font-size:20px;margin:0}.st{display:flex;gap:8px;font-weight:700;font-size:14
 .g{border-left:6px solid var(--yl);padding-left:10px;margin:8px 0}.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
 .playing{outline:3px solid var(--yl);outline-offset:2px}.sayb{border:2px solid var(--bd);background:var(--card);border-radius:12px;padding:4px 10px;font-size:15px;cursor:pointer;min-height:36px;min-width:44px}
 .tabs button{min-height:40px;cursor:pointer}.btn{min-height:44px;cursor:pointer}.opt{min-height:44px;cursor:pointer}
-.ta{width:100%;min-height:150px;padding:12px;border:2px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--tx);font-size:17px;line-height:1.6;font-family:inherit;resize:vertical}
-.sel{padding:10px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font-size:15px;font-weight:700;min-height:44px}
+.ta{width:100%;min-height:150px;padding:12px;border:2px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--tx);font-size:17px;line-height:1.6;font-family:inherit;resize:vertical;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto;pointer-events:auto}
+textarea.ta:focus{outline:3px solid var(--yl);outline-offset:1px}
+.pasteb{border:2px solid var(--pr);background:var(--pr);color:#fff;border-radius:12px;padding:7px 14px;font-size:15px;font-weight:800;cursor:pointer;min-height:44px}
+.sel{padding:10px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font-size:16px;font-weight:700;min-height:44px}
 .mini{border:2px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:7px 11px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
 .mini:disabled{opacity:.45;cursor:default}
 .sacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -673,13 +675,15 @@ function custom(){
  const nWords=LV.reduce((n,l)=>n+l.w.length,0),nCvs=C.reduce((n,c)=>n+c[2].length,0);
  V.innerHTML=`<div class="card"><b>✏️ 自訂翻譯・連線逐句朗讀</b>
  <div class="lbl">貼上整段韓文或中文（歌詞、文章、對話都可以），會自動切成一句一句，連線 Google 翻譯逐句翻譯（失敗時改用 MyMemory，再失敗才用內建離線詞庫：${nWords.toLocaleString()} 個單字＋${nCvs} 句會話＋文法例句＋FTISLAND 摘錄），附羅馬拼音，再一鍵連續播放。按下翻譯時，輸入的文字會送到 Google 翻譯（備援時送到 MyMemory）取得譯文。</div>
- <textarea id="cta" class="ta" placeholder="在這裡貼上或輸入整段文字…&#10;例如：안녕하세요. 오늘 날씨가 좋습니다.&#10;或：你好，今天天氣很好。" oninput="CTEXT=this.value;cCount()">${esc(CTEXT)}</textarea>
+ <textarea id="cta" class="ta" rows="6" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="貼上或輸入整段韓文或中文" placeholder="在這裡貼上或輸入整段文字…&#10;例如：안녕하세요. 오늘 날씨가 좋습니다.&#10;或：你好，今天天氣很好。" oninput="CTEXT=this.value;cCount()">${esc(CTEXT)}</textarea>
+ <div class="lbl" style="margin-top:6px">貼不上時：按下面「📋 貼上」按鈕，或長按輸入框選「貼上」。</div>
  <div class="prow"><select class="sel" onchange="CDIR=this.value;cCount()" aria-label="翻譯方向">
   <option value="auto" ${CDIR==="auto"?"selected":""}>自動偵測</option>
   <option value="ko" ${CDIR==="ko"?"selected":""}>韓文 → 中文</option>
   <option value="zh" ${CDIR==="zh"?"selected":""}>中文 → 韓文</option></select>
  <span class="lbl" id="cdet" style="margin:0"></span><span class="lbl" id="ccnt" style="margin:0"></span></div>
- <div class="sacts"><button class="mini" onclick="cSample('ko')">範例：韓文</button>
+ <div class="sacts"><button type="button" class="pasteb" onclick="cPaste()">📋 貼上</button>
+ <button class="mini" onclick="cSample('ko')">範例：韓文</button>
  <button class="mini" onclick="cSample('zh')">範例：中文</button>
  <button class="mini" onclick="cClear()">清空</button></div></div>
  <button id="cbtn" class="btn p" style="width:100%;margin-bottom:12px" ${CTRANS?"disabled":""} onclick="cTranslate()">${CTRANS?"⏳ 翻譯中…":"🌐 連線逐句翻譯"}</button>
@@ -695,6 +699,8 @@ function custom(){
  <div class="sacts" style="margin-bottom:12px"><button class="mini" onclick="cCopy()">📋 複製對照</button>
  <button class="mini" onclick="cDown()">⬇ 下載文字檔</button></div>`:""}
  <div id="clist">${CS.map((s,k)=>cCard(s,k)).join("")}</div>`;
+ const ta=$("cta");
+ if(ta)ta.addEventListener("paste",function(){setTimeout(function(){CTEXT=ta.value;cCount()},0)});
  cCount();
 }
 function cCard(s,k){
@@ -720,6 +726,29 @@ function cSample(w){cStop();CTOK++;CTRANS=false;CS=[];CEDIT=-1;CNOTE="";CDIR="au
  :"你好，今天天氣真的很好。我們一起喝咖啡學韓語好嗎？聽 FTISLAND 的歌，心情就會變好。";
  custom()}
 function cClear(){cStop();CTOK++;CTRANS=false;CTEXT="";CS=[];CEDIT=-1;CNOTE="";custom()}
+function cPasteFallback(ta){
+ ta.focus();
+ try{const n=ta.value.length;ta.setSelectionRange(n,n)}catch(e){}
+ toast("瀏覽器不允許自動讀剪貼簿，請長按輸入框 → 選「貼上」");
+}
+async function cPaste(){
+ const ta=$("cta");if(!ta)return;
+ if(!(navigator.clipboard&&navigator.clipboard.readText)){cPasteFallback(ta);return}
+ let text="";
+ try{text=await navigator.clipboard.readText()}catch(e){cPasteFallback(ta);return}
+ if(!text){ta.focus();toast("剪貼簿是空的，先複製文字再按貼上");return}
+ const focused=document.activeElement===ta;
+ let start=focused&&ta.selectionStart!=null?ta.selectionStart:ta.value.length;
+ let end=focused&&ta.selectionEnd!=null?ta.selectionEnd:ta.value.length;
+ let ins=text;
+ if(!focused&&ta.value&&!/\n$/.test(ta.value)&&!/^\n/.test(ins))ins="\n"+ins;
+ ta.focus();
+ if(ta.setRangeText)ta.setRangeText(ins,start,end,"end");
+ else{ta.value=ta.value.slice(0,start)+ins+ta.value.slice(end);
+  try{ta.setSelectionRange(start+ins.length,start+ins.length)}catch(e){}}
+ CTEXT=ta.value;cCount();
+ toast("已貼上 "+text.length+" 字");
+}
 function cSaveEdit(k){const v=$("cedit").value.trim();if(v){CS[k].t=v;CS[k].st="manual";CS[k].src="";CS[k].cover=100}else{Object.assign(CS[k],cOffline(CS[k].o,CS[k].from))}CEDIT=-1;const y=window.scrollY;custom();window.scrollTo(0,y);toast(v?"譯文已更新":"已恢復離線對照")}
 /* ===== 離線詞庫：由站內單字、會話、文法例句、歌詞摘錄＋常用句組成，全部在本機比對 ===== */
 const CEXTRA=[
