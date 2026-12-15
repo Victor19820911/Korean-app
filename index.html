@@ -42,11 +42,15 @@ h1{font-size:20px;margin:0}.st{display:flex;gap:8px;font-weight:700;font-size:14
 .tran{font-size:17px;line-height:1.6;margin-top:6px;word-break:break-word}
 .roma{color:var(--mu);font-size:15px;margin-top:3px;word-break:break-word}
 .err{color:#d33;font-size:14px;margin-top:6px}
+.vbar{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:10px 12px;margin-bottom:12px}
+.vbar b{font-size:15px}.vrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.vlab{flex:none;font-weight:700;font-size:14px;width:64px}
+.vrow select{flex:1;min-width:0}.vbar .lbl{margin:8px 0 0}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .err{color:#ff9a9a}}
 @media(min-width:640px){.grid{grid-template-columns:repeat(6,1fr)}body{padding:20px}}
 </style></head><body>
 <div class="top"><h1>🇰🇷 韓語樂園</h1><div class="st"><span id="s1">🔥0</span><span id="s2">⭐0</span></div></div>
-<div class="tabs" id="tabs"></div><div id="v"></div>
+<div class="tabs" id="tabs"></div><div class="vbar" id="vbar"></div><div id="v"></div>
 <script>
 const AL=[["ㄱ","g/k","가"],["ㄴ","n","나"],["ㄷ","d/t","다"],["ㄹ","r/l","라"],["ㅁ","m","마"],["ㅂ","b/p","바"],["ㅅ","s","사"],["ㅇ","無聲/ng","아"],["ㅈ","j","자"],["ㅊ","ch","차"],["ㅋ","k","카"],["ㅌ","t","타"],["ㅍ","p","파"],["ㅎ","h","하"],["ㅏ","a","아"],["ㅑ","ya","야"],["ㅓ","eo","어"],["ㅕ","yeo","여"],["ㅗ","o","오"],["ㅛ","yo","요"],["ㅜ","u","우"],["ㅠ","yu","유"],["ㅡ","eu","으"],["ㅣ","i","이"]];
 const LV=[
@@ -67,10 +71,245 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem("kr")||"{}"))}catch(e){}
 const sv=()=>{try{localStorage.setItem("kr",JSON.stringify(S))}catch(e){}};
 const td=new Date().toDateString();
 if(S.last!==td){const y=new Date(Date.now()-864e5).toDateString();S.d=S.last===y?S.d+1:1;S.last=td;sv()}
-let VO=[];function lv(){try{VO=speechSynthesis.getVoices()}catch(e){}}lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
-function pickVoice(lang){lv();const vs=VO.filter(x=>new RegExp("^"+lang,"i").test(x.lang));if(!vs.length)return null;const score=v=>{const n=((v.name||"")+" "+(v.voiceURI||"")).toLowerCase();let s=0;if(/premium/.test(n))s+=100;if(/enhanced/.test(n))s+=80;if(/siri/.test(n))s+=70;if(/natural|neural/.test(n))s+=60;if(/yuna/.test(n))s+=50;if(/mei-jia|meijia/.test(n))s+=50;if(/compact/.test(n))s-=100;if(v.default)s+=5;if(v.localService)s+=2;return s};return vs.slice().sort((a,b)=>score(b)-score(a))[0]}
+/* ===== 語音選擇：依音質評分挑最佳聲音（增強/Premium/自然語音優先，基本 compact 音最後），不再抓清單第一個 ===== */
+let VO=[];
+function lv(){try{VO=speechSynthesis.getVoices()||[]}catch(e){VO=[]}}
+function vScore(v,lang){
+ const tag=((v.name||"")+" "+(v.voiceURI||"")).toLowerCase();
+ const vl=(v.lang||"").toLowerCase().replace("_","-");
+ let s=0,names;
+ if(lang==="ko"){
+  if(vl==="ko-kr")s+=40;else if(vl.indexOf("ko")===0)s+=30;else return -999;
+  names=[["jian",26],["sunhi",24],["yuna",22],["seohyeon",22],["yujin",22],["sora",20],["jimin",20],["bongjin",18],["gookmin",18],["soonbok",18],["heami",14],["injoon",10]];
+ }else{
+  if(vl==="zh-tw")s+=40;else if(vl.indexOf("zh-hant")===0)s+=34;else if(vl.indexOf("zh")===0)s+=12;else return -999;
+  if(vl==="zh-cn"||vl==="zh-hk")s-=18;
+  names=[["mei-jia",26],["meijia",26],["美佳",26],["hsiaochen",24],["hsiaoyu",24],["yunjhe",24],["曉臻",24],["曉雨",24],["雲哲",24],["yu-shu",18],["yushu",18],["ting-ting",10],["tingting",10]];
+ }
+ names.forEach(function(p){if(tag.indexOf(p[0])>=0)s+=p[1]});
+ if(/premium/.test(tag))s+=60;
+ if(/enhanced|增強|進階/.test(tag))s+=55;
+ if(/neural|natural|online/.test(tag))s+=50;
+ if(/google/.test(tag))s+=18;
+ if(/compact/.test(tag))s-=35;
+ if(/eloquence|espeak|festival/.test(tag))s-=40;
+ if(v.default)s+=3;
+ if(v.localService)s+=2;
+ return s;
+}
+function vList(lang){lv();return VO.map(function(v){return[vScore(v,lang),v]}).filter(function(x){return x[0]>-900}).sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]})}
+function bestVoice(lang){
+ const list=vList(lang);if(!list.length)return null;
+ const want=lang==="ko"?S.vko:S.vzh;
+ if(want){const m=list.find(function(v){return v.voiceURI===want});if(m)return m}
+ return list[0];
+}
+function vLabel(v){
+ const tag=((v.name||"")+" "+(v.voiceURI||"")).toLowerCase();
+ const q=/premium/.test(tag)?"・Premium":/enhanced/.test(tag)?"・增強音質":/neural|natural/.test(tag)?"・自然語音":/compact/.test(tag)?"・基本音質":"";
+ return (v.name||v.voiceURI)+"（"+v.lang+q+"）";
+}
+/* 語音清單常是非同步載入：清單還空著時等 voiceschanged（最多等 0.9 秒）再唸，避免用錯聲音 */
+function withVoices(cb){
+ lv();
+ if(VO.length||!("speechSynthesis" in window)){cb();return}
+ let done=false;
+ const fin=function(){if(done)return;done=true;lv();renderVoices();cb()};
+ try{speechSynthesis.addEventListener("voiceschanged",fin,{once:true})}catch(e){}
+ setTimeout(fin,900);
+}
+function mkU(t,lang,rate){
+ const u=new SpeechSynthesisUtterance(t);
+ u.lang=lang==="zh"?"zh-TW":"ko-KR";
+ const v=bestVoice(lang);if(v)u.voice=v;
+ u.pitch=1;u.rate=rate||.9;u.volume=1;
+ return u;
+}
 function toast(m){let t=document.getElementById("tt");if(!t){t=document.createElement("div");t.id="tt";t.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#333;color:#fff;padding:12px;border-radius:14px;font-size:14px;z-index:9";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",5000)}
-function say(t){if(!("speechSynthesis" in window)){toast("此瀏覽器不支援語音播放");return}try{lv();const v=pickVoice("ko");if(VO.length&&!v){toast("手機沒有韓語語音。請到系統設定的文字轉語音，安裝韓文語音後再試");return}const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";if(v)u.voice=v;u.rate=.8;speechSynthesis.cancel();speechSynthesis.resume();setTimeout(()=>speechSynthesis.speak(u),60)}catch(e){toast("語音播放失敗")}}
+/* ===== 朗讀引擎 =====
+   iPhone Safari 常不把系統下載的增強音質（如 Jian）開放給網頁，speechSynthesis 只拿到基本機械音。
+   因此預設改用線上自然語音：Google 翻譯朗讀音檔（translate_tts，單次上限約 200 字，先切段），
+   用同一個 Audio 元素連續播放（iOS 對重用元素較寬容）；連不上/被擋時自動退回系統語音。
+   可在語音設定切換「線上自然語音 / 系統語音」，選擇存在 S.tts。 */
+let ENG={tok:0,el:null,paused:false,rate:.9,fbNote:false};
+function ttsOnline(){return S.tts!=="system"}
+function engEl(){if(!ENG.el){ENG.el=new Audio();ENG.el.preload="auto"}return ENG.el}
+function engStop(){ENG.tok++;ENG.paused=false;
+ if(ENG.el){try{ENG.el.pause()}catch(e){}try{ENG.el.removeAttribute("src");ENG.el.load()}catch(e){}}
+ try{speechSynthesis.cancel()}catch(e){}}
+function engBegin(){engStop();ENG.fbNote=false;return ENG.tok}
+function engPause(){ENG.paused=true;
+ if(ENG.el)try{ENG.el.pause()}catch(e){}
+ try{speechSynthesis.pause()}catch(e){}}
+function engResume(){ENG.paused=false;
+ if(ENG.el&&ENG.el.getAttribute("src")&&!ENG.el.ended){try{const pr=ENG.el.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+ try{speechSynthesis.resume()}catch(e){}}
+function engSetRate(r){ENG.rate=r;if(ENG.el)try{ENG.el.playbackRate=r}catch(e){}}
+function ttsChunks(t){
+ t=String(t||"").replace(/\s+/g," ").trim();if(!t)return[];
+ if(t.length<=180)return[t];
+ const parts=t.match(/[^.!?。！？；;]+[.!?。！？；;]*/g)||[t];
+ const out=[];let cur="";
+ parts.forEach(function(p){p=p.trim();if(!p)return;
+  while(p.length>180){if(cur){out.push(cur);cur=""}
+   let cut=p.lastIndexOf(" ",180);if(cut<60)cut=180;
+   out.push(p.slice(0,cut).trim());p=p.slice(cut).trim()}
+  if((cur+" "+p).trim().length>180){if(cur)out.push(cur);cur=p}
+  else cur=(cur+" "+p).trim()});
+ if(cur)out.push(cur);
+ return out.filter(Boolean);
+}
+function ttsUrl(text,lang){
+ return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+(lang==="zh"?"zh-TW":"ko")+"&q="+encodeURIComponent(text);
+}
+function speakOnlineChunk(text,lang,rate,tok,onstart){
+ return new Promise(function(res){
+  const el=engEl();let done=false,started=false,waited=0;
+  const fin=function(ok){if(done)return;done=true;clearInterval(iv);
+   el.removeEventListener("playing",onPlaying);
+   el.removeEventListener("ended",onEnded);
+   el.removeEventListener("error",onError);res(ok)};
+  const onPlaying=function(){if(tok!==ENG.tok)return;started=true;if(onstart)onstart()};
+  const onEnded=function(){fin(true)};
+  const onError=function(){fin(false)};
+  el.addEventListener("playing",onPlaying);
+  el.addEventListener("ended",onEnded);
+  el.addEventListener("error",onError);
+  const iv=setInterval(function(){
+   if(done){clearInterval(iv);return}
+   if(tok!==ENG.tok){fin(false);return}
+   if(el.ended){fin(true);return}
+   if(ENG.paused)return;
+   waited+=500;
+   if(!started&&waited>15000)fin(false); /* 載入逾時 → 退回系統語音 */
+   else if(started&&el.duration&&isFinite(el.duration)&&waited>el.duration*1000/Math.max(rate,.3)+12000)fin(true);
+  },500);
+  try{
+   el.src=ttsUrl(text,lang);el.playbackRate=rate;
+   try{el.preservesPitch=true}catch(e){}
+   el.load();
+   if(!ENG.paused){const pr=el.play();
+    if(pr&&pr.catch)pr.catch(function(){if(tok===ENG.tok&&!ENG.paused)fin(false)})}
+  }catch(e){fin(false)}
+ });
+}
+function speakSystem(text,lang,rate,tok,onstart){
+ return new Promise(function(res){
+  if(!("speechSynthesis" in window)){res(false);return}
+  withVoices(function(){
+   if(tok!==ENG.tok){res(false);return}
+   if(VO.length&&!bestVoice(lang)){res(false);return}
+   let done=false,waited=0;
+   const fin=function(ok){if(done)return;done=true;clearInterval(iv);res(ok)};
+   const limit=text.length*500/Math.max(rate,.3)+10000;
+   const iv=setInterval(function(){
+    if(done){clearInterval(iv);return}
+    if(tok!==ENG.tok){fin(false);return}
+    if(ENG.paused)return;
+    waited+=500;if(waited>limit)fin(true); /* iOS 有時不觸發 onend，逾時視為唸完 */
+   },500);
+   try{
+    const u=mkU(text,lang,rate);
+    u.onstart=function(){if(onstart)onstart()};
+    u.onend=function(){fin(true)};
+    u.onerror=function(){fin(false)};
+    speechSynthesis.speak(u);
+    if(ENG.paused)speechSynthesis.pause();else speechSynthesis.resume();
+   }catch(e){fin(false)}
+  });
+ });
+}
+async function speakUtterance(text,lang,rate,onstart,tok){
+ rate=rate||.9;ENG.rate=rate;
+ if(!ttsOnline())return speakSystem(text,lang,rate,tok,onstart);
+ const chunks=ttsChunks(text);let started=false;
+ for(let i=0;i<chunks.length;i++){
+  if(tok!==ENG.tok)return false;
+  const ok=await speakOnlineChunk(chunks[i],lang,rate,tok,function(){
+   if(!started){started=true;if(onstart)onstart()}});
+  if(tok!==ENG.tok)return false;
+  if(!ok){
+   if(!ENG.fbNote){ENG.fbNote=true;toast("線上語音連不上，已改用系統語音")}
+   return speakSystem(chunks.slice(i).join(" "),lang,rate,tok,started?null:onstart);
+  }
+ }
+ return true;
+}
+function sayLang(t,lang){
+ try{if(CPLAY&&CPLAY.on)cStop()}catch(e){}
+ const tok=engBegin();
+ speakUtterance(t,lang,.9,null,tok).then(function(ok){
+  if(!ok&&tok===ENG.tok)
+   toast(ttsOnline()?"語音播放失敗，請檢查網路後再試"
+    :"找不到"+(lang==="ko"?"韓語":"中文")+"語音，請到系統設定下載，或切換線上自然語音");
+ });
+}
+function say(t){sayLang(t,"ko")}
+function setTtsMode(m){
+ S.tts=m;sv();renderVoices();
+ sayLang("안녕하세요. 이 목소리로 한국어를 들려드릴게요.","ko");
+}
+function setVoice(lang,uri){
+ if(lang==="ko")S.vko=uri;else S.vzh=uri;
+ sv();renderVoices();
+ sayLang(lang==="ko"?"안녕하세요. 이 목소리로 한국어를 들려드릴게요.":"你好，我會用這個聲音唸中文。",lang);
+}
+function renderVoices(){
+ const bar=document.getElementById("vbar");if(!bar)return;
+ lv();bar.innerHTML="";
+ const title=document.createElement("b");title.textContent="🔊 語音設定";bar.appendChild(title);
+ const mrow=document.createElement("div");mrow.className="vrow";
+ const mlab=document.createElement("span");mlab.className="vlab";mlab.textContent="朗讀方式";mrow.appendChild(mlab);
+ const msel=document.createElement("select");msel.className="sel";msel.setAttribute("aria-label","朗讀方式");
+ [["online","🌐 線上自然語音（推薦，不機械）"],["system","📱 系統語音（離線可用）"]].forEach(function(o){
+  const op=document.createElement("option");op.value=o[0];op.textContent=o[1];msel.appendChild(op)});
+ msel.value=ttsOnline()?"online":"system";
+ msel.onchange=function(){setTtsMode(msel.value)};
+ mrow.appendChild(msel);
+ const tbtn=document.createElement("button");tbtn.className="mini";tbtn.textContent="試聽";
+ tbtn.onclick=function(){sayLang("안녕하세요. 한국어를 같이 공부해요.","ko")};
+ mrow.appendChild(tbtn);
+ bar.appendChild(mrow);
+ const note=document.createElement("div");note.className="lbl";
+ if(ttsOnline()){
+  note.textContent="線上自然語音由 Google 朗讀，韓語和中文都是自然人聲；需要網路，連不上時會自動改用系統語音。iPhone 下載的增強音質（如 Jian）通常不會開放給網頁，所以預設用線上語音。";
+  bar.appendChild(note);return;
+ }
+ if(!("speechSynthesis" in window)){
+  note.textContent="此瀏覽器不支援系統語音，請切換「線上自然語音」。";
+  bar.appendChild(note);return;
+ }
+ [["ko","韓語聲音"],["zh","中文聲音"]].forEach(function(cfg){
+  const lang=cfg[0],list=vList(lang);
+  const row=document.createElement("div");row.className="vrow";
+  const lab=document.createElement("span");lab.className="vlab";lab.textContent=cfg[1];row.appendChild(lab);
+  if(!list.length){
+   const msg=document.createElement("span");msg.className="lbl";msg.style.margin="0";
+   msg.textContent=VO.length?("找不到"+(lang==="ko"?"韓語":"中文")+"語音，請到系統設定下載後重開頁面"):"載入語音清單中…";
+   row.appendChild(msg);
+  }else{
+   const sel=document.createElement("select");sel.className="sel";sel.setAttribute("aria-label",cfg[1]);
+   const auto=document.createElement("option");auto.value="";
+   auto.textContent="自動挑最佳："+vLabel(list[0]);sel.appendChild(auto);
+   list.forEach(function(v){
+    const o=document.createElement("option");o.value=v.voiceURI;o.textContent=vLabel(v);sel.appendChild(o);
+   });
+   const want=lang==="ko"?S.vko:S.vzh;
+   sel.value=(want&&list.some(function(v){return v.voiceURI===want}))?want:"";
+   sel.onchange=function(){setVoice(lang,sel.value)};
+   row.appendChild(sel);
+   const btn=document.createElement("button");btn.className="mini";btn.textContent="試聽";
+   btn.onclick=function(){sayLang(lang==="ko"?"안녕하세요. 한국어를 같이 공부해요.":"你好，我們一起學韓語。",lang)};
+   row.appendChild(btn);
+  }
+  bar.appendChild(row);
+ });
+ note.textContent="清單是瀏覽器實際提供給網頁的聲音。iPhone 的增強音質（如 Jian）常不會出現在清單裡，聽起來機械的話請切換「線上自然語音」。";
+ bar.appendChild(note);
+}
+lv();renderVoices();
+try{speechSynthesis.addEventListener("voiceschanged",function(){lv();renderVoices()})}catch(e){}
+[300,1000,2500].forEach(function(t){setTimeout(renderVoices,t)});
 function hud(){s1.textContent="🔥"+S.d+" 天";s2.textContent="⭐"+S.xp}
 function tabs(){tabsEl.innerHTML=[["a","한글"],["b","收音"],["c","雙子音"],["w","✍️書寫"],["p","📊進度"],["t","💬會話"],["g","📘文法"],["s","🎵FTISLAND"],["u","✏️自訂翻譯"],...LV.map((l,k)=>[k,l.n])].map(([k,n])=>`<button class="${cur===k?"on":""}" onclick="go('${k}')">${n}</button>`).join("")}
 const tabsEl=document.getElementById("tabs"),V=document.getElementById("v");
@@ -218,8 +457,24 @@ const W3=[
 W3.forEach((s,k)=>s.forEach(p=>{const a=p.split("|");LV[k].w.push([a[0],a[1],a[2],a[3]])}));
 LV.forEach(l=>{const seen=new Set();l.w=l.w.filter(w=>{const key=w[0]+"|"+w[1];if(seen.has(key))return false;seen.add(key);return true})});
 let CI=-1,CZ=0,SI=-1,SZ=1;
-function playLines(arr,prefix){if(!("speechSynthesis" in window)){toast("此瀏覽器不支援語音播放");return}try{lv();const v=pickVoice("ko");if(VO.length&&!v){toast("手機沒有韓語語音。請到系統設定的文字轉語音，安裝韓文語音後再試");return}speechSynthesis.cancel();arr.forEach((t,k)=>{const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";if(v)u.voice=v;u.rate=.8;u.onstart=()=>{document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));const el=document.getElementById(prefix+k);if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"})}};u.onend=()=>{const el=document.getElementById(prefix+k);if(el)el.classList.remove("playing")};speechSynthesis.speak(u)});speechSynthesis.resume()}catch(e){toast("語音播放失敗")}}
-function stopPlay(){try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"))}
+function playLines(arr,prefix){
+ try{if(CPLAY&&CPLAY.on)cStop()}catch(e){}
+ const tok=engBegin();
+ (async function(){
+  for(let k=0;k<arr.length;k++){
+   if(tok!==ENG.tok)return;
+   const ok=await speakUtterance(arr[k],"ko",.9,function(){
+    document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));
+    const el=document.getElementById(prefix+k);
+    if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"})}
+   },tok);
+   const el=document.getElementById(prefix+k);if(el)el.classList.remove("playing");
+   if(tok!==ENG.tok)return;
+   if(!ok){toast("語音播放失敗，請檢查網路後再試");return}
+  }
+ })();
+}
+function stopPlay(){engStop();document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"))}
 function cvs(){stopPlay();if(CI<0){const tot=C.reduce((n,c)=>n+c[2].length,0);V.innerHTML=`<div class="card"><b>💬 情境會話</b><div class="lbl">${C.length} 個情境・共 ${tot} 句對話。選一個情境，點句子聽發音並看中文，再做對話測驗</div></div>`+C.map((c,k)=>`<button class="opt" onclick="CI=${k};CZ=0;cvs()">${c[1]} ${c[0]} <small style="color:var(--mu)">${c[2].length}句・${c[3]||""}</small></button>`).join("");return}
 const c=C[CI];V.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="btn y" onclick="CI=-1;cvs()">← 返回</button><button class="btn p" onclick="cq()">🎯 對話測驗</button></div><div class="row" style="margin-bottom:10px"><button class="btn" onclick="playLines(C[${CI}][2].map(l=>l[1]),'cl')">▶ 連續播放整段</button><button class="btn y" onclick="stopPlay()">⏹ 停止</button><button class="btn y" onclick="CZ=CZ?0:1;cvs()">${CZ?"🙈 隱藏中文":"👁 全部中文"}</button></div><div class="card"><b>${c[1]} ${c[0]}</b><div class="lbl">${c[3]||""}・共 ${c[2].length} 句，點任一句聽發音</div></div>`+c[2].map((l,k)=>{const m=l[0]==="我";return `<div class="card" id="cl${k}" style="margin-left:${m?28:0}px;border-color:${m?"var(--ac)":"var(--bd)"};cursor:pointer" onclick="say(C[${CI}][2][${k}][1]);this.querySelector('.zz').style.display='block'"><div class="lbl">${m?"我":"對方"}・🔊</div><div style="font-size:19px;font-weight:700">${l[1]}</div><div class="zz lbl" style="display:${CZ?"block":"none"};margin-top:6px;font-size:15px">${l[2]}</div></div>`}).join("")}
 function cq(){stopPlay();const c=C[CI],ks=c[2].map((l,k)=>k).filter(k=>k>0&&c[2][k][0]==="我"),k=ks[Math.floor(Math.random()*ks.length)],a=c[2][k],p=c[2][k-1];window.CA=a;const pool=[];C.forEach((s,i)=>{if(i!=CI)s[2].forEach(l=>{if(l[0]==="我")pool.push(l)})});pool.sort(()=>Math.random()-.5);const o=[a,pool[0],pool[1]].sort(()=>Math.random()-.5);
@@ -362,7 +617,7 @@ try{Object.keys(S.gq||{}).forEach(k=>GQ[k]=1)}catch(e){}
 
 /* ===== ✏️ 自訂翻譯（連線版）：整段輸入 → Google 翻譯逐句翻譯（MyMemory 備援）→ 連續朗讀；連線失敗時用內建離線詞庫備援 ===== */
 let CTEXT="",CDIR="auto",CS=[],CEDIT=-1,CNOTE="",CTRANS=false,CTOK=0;
-let CPLAY={idx:-1,end:-1,sub:0,uts:[],on:false,paused:false,mode:"ko",rate:.85,tok:0};
+let CPLAY={idx:-1,end:-1,sub:0,uts:[],on:false,paused:false,mode:"ko",rate:.9,tok:0};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cKo=s=>s.from==="ko"?s.o:(s.t||"");
 const cZh=s=>s.from==="ko"?(s.t||""):s.o;
@@ -433,7 +688,7 @@ function custom(){
   <div class="row"><button class="btn p" onclick="cPlayAll(0)">▶ 連續播放</button>
   <button class="btn" id="cpause" onclick="cPauseToggle()">${CPLAY.paused?"▶ 繼續":"⏸ 暫停"}</button>
   <button class="btn y" onclick="cStopUI()">⏹ 停止</button></div>
-  <div class="prow"><span>速度</span><input type="range" min="0.5" max="1.5" step="0.05" value="${CPLAY.rate}" oninput="CPLAY.rate=+this.value;$('crate').textContent=(+this.value).toFixed(2).replace(/0$/,'')+'x'" aria-label="播放速度">
+  <div class="prow"><span>速度</span><input type="range" min="0.5" max="1.5" step="0.05" value="${CPLAY.rate}" oninput="CPLAY.rate=+this.value;engSetRate(+this.value);$('crate').textContent=(+this.value).toFixed(2).replace(/0$/,'')+'x'" aria-label="播放速度">
   <span id="crate">${CPLAY.rate}x</span>
   <button class="mini" id="cmode" onclick="cMode()">${CPLAY.mode==="ko"?"只唸韓語":"韓語＋中文"}</button></div>
   <div class="lbl" id="cstat" style="margin:6px 0 0">共 ${CS.length} 句・連線翻譯 ${nOnline}・離線／手動 ${nOffline}${nPend?"・翻譯中 "+nPend:""}${nNone?"・待手動填 "+nNone:""}</div></div>
@@ -664,12 +919,15 @@ function cStat(m){const e=$("cstat");if(e)e.textContent=m}
 function cPauseBtn(){const e=$("cpause");if(e)e.textContent=CPLAY.paused?"▶ 繼續":"⏸ 暫停"}
 function cPlayAll(start){
  if(!CS.length)return;
- if(!("speechSynthesis" in window)){toast("此瀏覽器不支援語音播放");return}
- lv();const hasKo=CS.some(s=>cKo(s).trim());
- if(hasKo&&VO.length&&!VO.find(x=>/^ko/i.test(x.lang))){toast("手機沒有韓語語音。請到系統設定的文字轉語音，安裝韓文語音後再試");return}
- if(!CS.some(s=>cUts(s).length)){toast("還沒有可以朗讀的韓文，先翻譯或填譯文");return}
- cStop();CPLAY.on=true;CPLAY.paused=false;CPLAY.idx=start;CPLAY.end=CS.length-1;CPLAY.sub=0;
- const tok=++CPLAY.tok;cPauseBtn();setTimeout(()=>cSpeakCur(tok),60);
+ if(!ttsOnline()&&!("speechSynthesis" in window)){toast("此瀏覽器不支援系統語音，請切換線上自然語音");return}
+ const begin=function(){
+  if(!ttsOnline()&&VO.length&&!bestVoice("ko")&&CS.some(s=>cKo(s).trim())){
+   toast("手機沒有韓語語音。請切換線上自然語音，或到系統設定安裝韓文語音");return}
+  if(!CS.some(s=>cUts(s).length)){toast("還沒有可以朗讀的韓文，先翻譯或填譯文");return}
+  cStop();CPLAY.on=true;CPLAY.paused=false;CPLAY.idx=start;CPLAY.end=CS.length-1;CPLAY.sub=0;
+  const tok=++CPLAY.tok;CPLAY.etok=engBegin();cPauseBtn();cSpeakCur(tok);
+ };
+ if(ttsOnline())begin();else withVoices(begin);
 }
 function cSay(k){
  if(!cKo(CS[k]).trim()){toast("這一句還沒有韓文，先填譯文");return}
@@ -685,37 +943,32 @@ function cSpeakCur(tok){
 }
 function cSpeakUt(tok){
  if(tok!==CPLAY.tok||!CPLAY.on)return;
- const item=CPLAY.uts[CPLAY.sub];if(!item){CPLAY.idx++;cSpeakCur(tok);return}
- lv();const u=new SpeechSynthesisUtterance(item.text);
- u.lang=item.lang==="ko"?"ko-KR":"zh-TW";
- const v=pickVoice(item.lang);if(v)u.voice=v;
- u.rate=CPLAY.rate;
- u.onstart=()=>{if(tok!==CPLAY.tok)return;
+ const item=CPLAY.uts[CPLAY.sub];
+ if(!item){CPLAY.idx++;cSpeakCur(tok);return}
+ speakUtterance(item.text,item.lang,CPLAY.rate,function(){
+  if(tok!==CPLAY.tok)return;
   document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));
-  const el=$("cs"+CPLAY.idx);if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"})}
-  cStat("播放中 "+(CPLAY.idx+1)+"/"+CS.length+(item.lang==="zh"?"・中文":"・韓語"))};
- const next=()=>{if(tok!==CPLAY.tok||!CPLAY.on)return;CPLAY.sub++;
-  if(CPLAY.sub<CPLAY.uts.length)cSpeakUt(tok);else{CPLAY.idx++;cSpeakCur(tok)}};
- u.onend=next;u.onerror=next;
- try{speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){next()}
+  const el=$("cs"+CPLAY.idx);
+  if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"})}
+  cStat("播放中 "+(CPLAY.idx+1)+"/"+CS.length+(item.lang==="zh"?"・中文":"・韓語"));
+ },CPLAY.etok).then(function(){
+  if(tok!==CPLAY.tok||!CPLAY.on)return;
+  CPLAY.sub++;
+  if(CPLAY.sub<CPLAY.uts.length)cSpeakUt(tok);
+  else{CPLAY.idx++;cSpeakCur(tok)}
+ });
 }
 function cPauseToggle(){
  if(!CPLAY.on){toast("先按「連續播放」開始播放");return}
- try{if(CPLAY.paused){speechSynthesis.resume();CPLAY.paused=false;cStat("播放中 "+(CPLAY.idx+1)+"/"+CS.length)}
- else{speechSynthesis.pause();CPLAY.paused=true;cStat("已暫停・第 "+(CPLAY.idx+1)+" 句")}}catch(e){}
+ if(CPLAY.paused){engResume();CPLAY.paused=false;
+  cStat("播放中 "+(CPLAY.idx+1)+"/"+CS.length)}
+ else{engPause();CPLAY.paused=true;
+  cStat("已暫停・第 "+(CPLAY.idx+1)+" 句")}
  cPauseBtn();
 }
 function cStop(){CPLAY.tok++;CPLAY.on=false;CPLAY.paused=false;CPLAY.idx=-1;
- try{speechSynthesis.cancel()}catch(e){}
+ engStop();
  document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));cPauseBtn()}
-function cStopUI(){cStop();cStat("已停止・共 "+CS.length+" 句")}
-function cMode(){CPLAY.mode=CPLAY.mode==="ko"?"both":"ko";
- const e=$("cmode");if(e)e.textContent=CPLAY.mode==="ko"?"只唸韓語":"韓語＋中文";
- toast(CPLAY.mode==="ko"?"只唸韓語":"每句唸韓語＋中文（下一句生效）")}
-function cText(){
- return CS.map((s,k)=>{const ko=cKo(s),roma=/[\uAC00-\uD7A3]/.test(ko)?romanize(ko):"";
-  return (k+1)+". "+s.o+(roma?"\n   "+roma:"")+"\n   "+(s.t||"（待手動填譯文）")+"\n   ["+cStatus(s)+"]"}).join("\n\n");
-}
 function cCopy(){const t=cText();
  if(navigator.clipboard&&navigator.clipboard.writeText)
   navigator.clipboard.writeText(t).then(()=>toast("已複製逐句對照")).catch(()=>toast("複製失敗，請用下載文字檔"));
